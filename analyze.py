@@ -1,7 +1,8 @@
 # Analysis of testbed measurements + energy model for an ESP32-class node.
 #
 # Inputs : results/raw.csv (from run_experiments.sh)
-# Outputs: results/summary.csv, results/reductions.csv, results/battery.csv, results/*.png
+# Outputs: results/summary.csv, reductions.csv, battery.csv, breakeven.csv, tests.csv,
+#          sensitivity.csv and *.png
 import os
 import sys
 
@@ -10,16 +11,18 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import mannwhitneyu
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "results")
 df = pd.read_csv(os.path.join(RES, "raw.csv"))
 rng = np.random.default_rng(7)
 
-CFG = ["C1_classical", "C2_hybrid_full", "C3_pure_full",
+CFG = ["C1_classical", "C2_hybrid_full", "C3_pure_full", "C4_hybKEM_ecdsa",
        "R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]
+LAB = [c[:2] for c in CFG]
 SHORT = {"C1_classical": "C1 Classical", "C2_hybrid_full": "C2 Hybrid PQC",
-         "C3_pure_full": "C3 Pure PQC", "R1_res_hybDHE": "R1 Res. hybrid DHE",
+         "C3_pure_full": "C3 Pure PQC", "C4_hybKEM_ecdsa": "C4 Hybrid KEM + ECDSA", "R1_res_hybDHE": "R1 Res. hybrid DHE",
          "R2_res_x25519": "R2 Res. X25519 DHE", "R3_res_pskke": "R3 Res. psk_ke"}
 PROF = ["P0_ideal", "P1_lossy_wifi", "P2_constrained"]
 PNAME = {"P0_ideal": "P0 Ideal LAN", "P1_lossy_wifi": "P1 Lossy Wi-Fi",
@@ -36,6 +39,7 @@ OPS = {
     "C1_classical": {"x25519": 2, "p256_verify": 2},
     "C2_hybrid_full": {"x25519": 2, "mlkem_keygen": 1, "mlkem_decaps": 1, "mldsa_verify": 2},
     "C3_pure_full": {"mlkem_keygen": 1, "mlkem_decaps": 1, "mldsa_verify": 2},
+    "C4_hybKEM_ecdsa": {"x25519": 2, "mlkem_keygen": 1, "mlkem_decaps": 1, "p256_verify": 2},
     "R1_res_hybDHE": {"x25519": 2, "mlkem_keygen": 1, "mlkem_decaps": 1},
     "R2_res_x25519": {"x25519": 2},
     "R3_res_pskke": {"x25519": 1},  # OpenSSL client still sends an (unused) key share
@@ -46,15 +50,23 @@ I_ON = 0.100         # A, Wi-Fi receive/listen with CPU active (ESP32 datasheet:
 I_TX = 0.190         # A, Wi-Fi transmit 802.11g (ESP32 datasheet)
 TX_RATE = 20e6       # bit/s effective Wi-Fi throughput used for TX air-time
 I_SLEEP = 10e-6      # A, deep sleep with RTC timer (ESP32 datasheet)
+I_LIGHT = 0.8e-3     # A, light sleep (ESP32 datasheet); lower bound for staying associated
 BATT_J = 2.0 * 3600 * 3.3   # 2000 mAh at 3.3 V = 23 760 J
 PERIOD_S = 300       # one telemetry message every 5 minutes
+
+def energy(d, i_on=I_ON, f_clk=F_CLK, pq_scale=1.0):
+    # energy per connection in mJ; pq_scale multiplies the cycle counts of the PQC operations
+    cyc = {k: v * (pq_scale if k.startswith("ml") else 1.0) for k, v in CYC.items()}
+    cpu = {c: 1e3 * sum(cyc[k] * n for k, n in OPS[c].items()) / f_clk for c in CFG}
+    dev_ms = d.net_ms + d.config.map(cpu)
+    return 1e3 * V * (i_on * dev_ms / 1e3 + (I_TX - i_on) * d.tot_tx * 8 / TX_RATE)
+
 
 cpu_dev_ms = {c: 1e3 * sum(CYC[k] * n for k, n in OPS[c].items()) / F_CLK for c in CFG}
 
 # per-run quantities
 df["net_ms"] = (df.total_ms - df.sess_cpu_ms).clip(lower=0)   # x86 client compute removed
-df["dev_ms"] = df.net_ms + df.config.map(cpu_dev_ms)          # time radio stays on at node
-df["E_mJ"] = 1e3 * V * (I_ON * df.dev_ms / 1e3 + (I_TX - I_ON) * df.tot_tx * 8 / TX_RATE)
+df["E_mJ"] = energy(df)
 
 
 def ci_mean(x):
@@ -87,7 +99,8 @@ for p in PROF:
                          hs_cpu=d.hs_cpu_ms.mean(), hs_tx=d.hs_tx.median(),
                          hs_rx=d.hs_rx.median(), tot_tx=d.tot_tx.median(),
                          tot_rx=d.tot_rx.median(), dev_cpu_ms=cpu_dev_ms[c],
-                         E_mean=em, E_lo=elo, E_hi=ehi))
+                         E_mean=em, E_lo=elo, E_hi=ehi, E_med=d.E_mJ.median(),
+                         retx=(d.tcp_ms > 500).mean()))  # share of connections with a SYN retransmission
 S = pd.DataFrame(rows)
 S.to_csv(os.path.join(RES, "summary.csv"), index=False)
 
@@ -95,7 +108,7 @@ S.to_csv(os.path.join(RES, "summary.csv"), index=False)
 red = []
 for p in PROF:
     a = df[(df.profile == p) & (df.config == "C2_hybrid_full")]
-    for c in ["C1_classical", "R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]:
+    for c in ["C1_classical", "C4_hybKEM_ecdsa", "R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]:
         b = df[(df.profile == p) & (df.config == c)]
         lr = boot_ratio(a.total_ms, b.total_ms)
         er = boot_ratio(a.E_mJ, b.E_mJ)
@@ -123,10 +136,44 @@ for p in PROF:
 L = pd.DataFrame(life)
 L.to_csv(os.path.join(RES, "battery.csv"), index=False)
 
+# break-even reporting period: reconnecting is cheaper than staying associated in light sleep
+# when E_conn < V * (I_LIGHT - I_SLEEP) * T
+BE = pd.DataFrame([dict(profile=p, config=c, T_s=(E / 1e3) / (V * (I_LIGHT - I_SLEEP)))
+                   for p in PROF for c, E in S[S.profile == p].set_index("config").E_mean.items()])
+BE.to_csv(os.path.join(RES, "breakeven.csv"), index=False)
+
+# Mann-Whitney U tests against the classical baseline C1 (Holm-corrected)
+tests = []
+for p in PROF:
+    a = df[(df.profile == p) & (df.config == "C1_classical")]
+    for c in CFG[1:]:
+        b = df[(df.profile == p) & (df.config == c)]
+        for metric in ["hs_ms", "E_mJ"]:
+            u, pv = mannwhitneyu(b[metric], a[metric], alternative="two-sided")
+            tests.append(dict(profile=p, config=c, metric=metric, p=pv,
+                              effect=u / (len(a) * len(b))))  # P(X_c > X_C1)
+T = pd.DataFrame(tests).sort_values("p").reset_index(drop=True)
+m = len(T)
+T["p_holm"] = np.minimum(1, np.maximum.accumulate([(m - i) * pv for i, pv in enumerate(T.p)]))
+T.to_csv(os.path.join(RES, "tests.csv"), index=False)
+
+# sensitivity of the energy model: ratios to C1 under changed parameters
+sens = []
+for name, kw in [("baseline", {}), ("I_on x0.5", {"i_on": I_ON * .5}), ("I_on x1.5", {"i_on": I_ON * 1.5}),
+                 ("f_clk x0.5", {"f_clk": F_CLK * .5}), ("f_clk x2", {"f_clk": F_CLK * 2}),
+                 ("PQC cycles x2", {"pq_scale": 2.0})]:
+    e = df.assign(E=energy(df, **kw)).groupby(["profile", "config"]).E.mean()
+    for p in PROF:
+        for c in CFG:
+            sens.append(dict(scenario=name, profile=p, config=c, ratio=e[(p, c)] / e[(p, "C1_classical")]))
+SE = pd.DataFrame(sens)
+SE.to_csv(os.path.join(RES, "sensitivity.csv"), index=False)
+
 # figures
 plt.rcParams.update({"font.family": "Times New Roman", "font.size": 9,
                      "axes.grid": True, "grid.alpha": .3, "savefig.dpi": 220})
-COL = ["#4C72B0", "#C44E52", "#DD8452", "#55A868", "#8172B2", "#937860"]
+COL = ["#4C72B0", "#C44E52", "#DD8452", "#DA8BC3", "#55A868", "#8172B2", "#937860"]
+N = len(CFG)
 
 # Fig: handshake latency boxplots per profile
 fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.6))
@@ -135,26 +182,26 @@ for ax, p in zip(axs, PROF):
     bp = ax.boxplot(data, showfliers=False, patch_artist=True, widths=.6)
     for patch, col in zip(bp["boxes"], COL):
         patch.set_facecolor(col); patch.set_alpha(.75)
-    ax.set_xticks(range(1, 7), ["C1", "C2", "C3", "R1", "R2", "R3"])
+    ax.set_xticks(range(1, N + 1), LAB)
     ax.set_title(PNAME[p]); ax.set_ylabel("TLS handshake time (ms)" if p == PROF[0] else "")
 fig.tight_layout(); fig.savefig(os.path.join(RES, "fig_handshake.png")); plt.close(fig)
 
 # Fig: bytes on the wire per connection (P0, deterministic)
 d0 = S[S.profile == "P0_ideal"].set_index("config")
 fig, ax = plt.subplots(figsize=(3.4, 2.4))
-x = np.arange(6)
+x = np.arange(N)
 ax.bar(x, d0.loc[CFG].hs_tx / 1024, color="#4C72B0", label="client → broker")
 ax.bar(x, d0.loc[CFG].hs_rx / 1024, bottom=d0.loc[CFG].hs_tx / 1024, color="#DD8452",
        label="broker → client")
-ax.set_xticks(x, ["C1", "C2", "C3", "R1", "R2", "R3"]); ax.set_ylabel("Handshake bytes (KiB)")
+ax.set_xticks(x, LAB); ax.set_ylabel("Handshake bytes (KiB)")
 ax.legend(fontsize=7); fig.tight_layout(); fig.savefig(os.path.join(RES, "fig_bytes.png")); plt.close(fig)
 
 # Fig: energy per connection with 95 % CI (one linear panel per profile)
 fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.5))
 for ax, p in zip(axs, PROF):
     s = S[S.profile == p].set_index("config").loc[CFG]
-    ax.bar(range(6), s.E_mean, yerr=[s.E_mean - s.E_lo, s.E_hi - s.E_mean], color=COL, capsize=2, alpha=.85)
-    ax.set_xticks(range(6), ["C1", "C2", "C3", "R1", "R2", "R3"]); ax.set_title(PNAME[p])
+    ax.bar(range(N), s.E_mean, yerr=[s.E_mean - s.E_lo, s.E_hi - s.E_mean], color=COL, capsize=2, alpha=.85)
+    ax.set_xticks(range(N), LAB); ax.set_title(PNAME[p])
     ax.axhline(s.E_mean.iloc[0], color=COL[0], lw=.8, ls="--")
     ax.set_ylabel("Energy per connection (mJ)" if p == PROF[0] else "")
 fig.tight_layout(); fig.savefig(os.path.join(RES, "fig_energy.png")); plt.close(fig)
@@ -164,7 +211,7 @@ fig, ax = plt.subplots(figsize=(3.4, 2.4))
 Ks = np.unique(np.round(np.logspace(0, np.log10(288), 40))).astype(int) - 1
 for p, ls in [("P1_lossy_wifi", "-"), ("P2_constrained", "--")]:
     E = S[S.profile == p].set_index("config").E_mean
-    for r, col in [("R1_res_hybDHE", COL[3]), ("R2_res_x25519", COL[4]), ("R3_res_pskke", COL[5])]:
+    for r, col in [("R1_res_hybDHE", COL[4]), ("R2_res_x25519", COL[5]), ("R3_res_pskke", COL[6])]:
         ax.plot(Ks + 1, (E["C2_hybrid_full"] + Ks * E[r]) / (Ks + 1), ls, color=col,
                 label=f"{r[:2]}, {p[:2]}")
     ax.axhline(E["C1_classical"], color=COL[0], ls=ls, lw=.8)
@@ -176,3 +223,5 @@ fig.tight_layout(); fig.savefig(os.path.join(RES, "fig_policy.png")); plt.close(
 # print the result tables
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 40)
 print(S.round(2).to_string()); print(R.round(3).to_string()); print(L.round(1).to_string())
+print(BE.round(1).to_string()); print(T.round(4).to_string())
+print(SE.pivot_table(index=["profile", "config"], columns="scenario", values="ratio").round(2).to_string())
