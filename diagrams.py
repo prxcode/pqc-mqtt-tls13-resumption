@@ -18,7 +18,7 @@ def box(ax, x, y, w, h, title, lines, fc):
         ax.text(x + w / 2, y + h - 0.55 - i * 0.3, t, ha="center", va="top", fontsize=8)
 
 
-# ---------------------------------------------------------------- architecture
+# architecture
 fig, ax = plt.subplots(figsize=(7.0, 2.5))
 ax.set_xlim(0, 14); ax.set_ylim(0.2, 4.9); ax.axis("off")
 box(ax, 0.2, 1.5, 3.9, 2.6, "Client namespace (cli)", ["IoT node emulation", "pqclient (C, OpenSSL 3.5.5)",
@@ -34,7 +34,7 @@ ax.text(7.0, 0.85, "Energy model (ESP32-class node): E = V · [ I_on · (t_net +
 ax.text(7.0, 4.55, "Host: AMD Ryzen 5 5600H, Ubuntu 26.04 (WSL2), Linux 6.18", ha="center", fontsize=8)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_arch.png")); plt.close(fig)
 
-# ---------------------------------------------------------------- message flow
+# message flow
 fig, axs = plt.subplots(1, 2, figsize=(7.0, 3.3))
 flows = [
     ("(a) Full hybrid PQC handshake (C2)", [

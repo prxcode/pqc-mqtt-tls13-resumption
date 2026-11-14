@@ -25,7 +25,7 @@ PROF = ["P0_ideal", "P1_lossy_wifi", "P2_constrained"]
 PNAME = {"P0_ideal": "P0 Ideal LAN", "P1_lossy_wifi": "P1 Lossy Wi-Fi",
          "P2_constrained": "P2 Constrained link"}
 
-# ---------------------------------------------------------------- energy model
+# energy model
 # Client-side public-key operations per connection (Cortex-M4 cycle counts):
 #   ML-KEM-768 keygen/decaps, ML-DSA-65 verify : pqm4 benchmarks (m4fspeed / m4f)
 #   X25519 scalar multiplication              : Lenngren, IACR ePrint 2025/523
@@ -91,7 +91,7 @@ for p in PROF:
 S = pd.DataFrame(rows)
 S.to_csv(os.path.join(RES, "summary.csv"), index=False)
 
-# reductions relative to the PQC full handshake (C2) -------------------------
+# reductions relative to the PQC full handshake (C2)
 red = []
 for p in PROF:
     a = df[(df.profile == p) & (df.config == "C2_hybrid_full")]
@@ -104,7 +104,7 @@ for p in PROF:
 R = pd.DataFrame(red)
 R.to_csv(os.path.join(RES, "reductions.csv"), index=False)
 
-# battery life and refresh policy ---------------------------------------------
+# battery life and refresh policy
 def life_days(e_conn_mJ):
     per_day = 86400 / PERIOD_S
     e_day = per_day * e_conn_mJ / 1e3 + V * I_SLEEP * 86400
@@ -123,7 +123,7 @@ for p in PROF:
 L = pd.DataFrame(life)
 L.to_csv(os.path.join(RES, "battery.csv"), index=False)
 
-# ---------------------------------------------------------------- figures
+# figures
 plt.rcParams.update({"font.family": "Times New Roman", "font.size": 9,
                      "axes.grid": True, "grid.alpha": .3, "savefig.dpi": 220})
 COL = ["#4C72B0", "#C44E52", "#DD8452", "#55A868", "#8172B2", "#937860"]

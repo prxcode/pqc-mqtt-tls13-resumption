@@ -6,6 +6,20 @@ We measure how much latency, traffic and energy the NIST post-quantum standards
 (ML-KEM-768 key exchange, ML-DSA-65 certificates) add to MQTT over TLS 1.3, and how much
 of that overhead TLS 1.3 PSK session resumption recovers while keeping forward secrecy.
 
+## What this repository contains
+
+This is the implementation behind the Phase 2 report. It has the code we used to run the
+experiments, the raw measurements, and the scripts that produce every table and figure in
+Sections 5 and 6 of the report, so the results can be checked or re-run.
+
+| Report section | Where it comes from |
+|---|---|
+| 5.1 Testbed | `setup.sh`, `pqclient.c` |
+| 5.2 Configurations and network profiles | `configs.sh`, `run_experiments.sh` |
+| 5.3 Energy model | `analyze.py` (parameters at the top of the file) |
+| 6 Results (Tables 7-11, Figures 3-6) | `results/raw.csv` processed by `analyze.py` |
+| Figures 1-2 | `diagrams.py` |
+
 ## Key results (250 kbit/s link, 100 ms RTT, 2 % loss)
 
 | Metric | Classical (X25519 + ECDSA) | Hybrid PQC (X25519MLKEM768 + ML-DSA-65) | PQC + resumption (X25519 DHE) |

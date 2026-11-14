@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 W=/opt/pqtb; mkdir -p $W; chmod 755 $W
 
-# ---- certificates (CA + broker leaf) --------------------------------------
+# certificates (CA + broker leaf)
 if [ ! -f $W/mldsa_srv.crt ]; then
   openssl genpkey -algorithm ML-DSA-65 -out $W/mldsa_ca.key
   openssl req -x509 -new -key $W/mldsa_ca.key -subj /CN=PQ-CA -days 365 -out $W/mldsa_ca.crt
@@ -26,10 +26,10 @@ subjectAltName=DNS:broker
 EOF
 fi
 
-# ---- client ----------------------------------------------------------------
+# client
 gcc -O2 -Wall -o $W/pqclient pqclient.c -lssl -lcrypto; chmod 755 $W/pqclient
 
-# ---- network namespaces ----------------------------------------------------
+# network namespaces
 ip netns del srv 2>/dev/null || true
 ip netns del cli 2>/dev/null || true
 ip netns add srv; ip netns add cli
@@ -42,7 +42,7 @@ ip -n srv link set lo up; ip -n cli link set lo up
 ip netns exec srv ethtool -K veth-s tso off gso off gro off 2>/dev/null || true
 ip netns exec cli ethtool -K veth-c tso off gso off gro off 2>/dev/null || true
 
-# ---- brokers ----------------------------------------------------------------
+# brokers
 cat > $W/m_std.conf <<EOF
 set_tcp_nodelay true
 per_listener_settings true
