@@ -1,14 +1,5 @@
-// pqclient.c - MQTT-over-TLS 1.3 measurement client for the PQC testbed.
-// One run = TCP connect -> TLS 1.3 handshake -> MQTT CONNECT/CONNACK ->
-//           PUBLISH (QoS 1, 32-byte payload)/PUBACK -> DISCONNECT -> close.
-// Usage:
-//   pqclient <host> <port> <ca.pem> <full_groups> <mode> <res_groups> <N> <label>
-//     mode = full      : every run is a full handshake with <full_groups>
-//     mode = res       : one priming full handshake, then N resumed runs
-//                        (psk_dhe_ke) offering <res_groups> as key share
-//     mode = res_ke    : as res, but the client also allows psk_ke
-//                        (SSL_OP_ALLOW_NO_DHE_KEX); server decides
-// Output: one CSV line per measured run on stdout.
+// MQTT over TLS 1.3 client that times each connection and prints one CSV line per run
+// usage: pqclient <host> <port> <ca> <full_groups> <full|res|res_ke> <res_groups> <N> <label>
 #define _GNU_SOURCE
 #include <arpa/inet.h>
 #include <netinet/in.h>

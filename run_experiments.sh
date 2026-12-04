@@ -1,7 +1,5 @@
 #!/bin/sh
-# Runs every configuration under every network profile.
-# Runs are interleaved in rounds (ROUNDS x PER_ROUND per config) so that slow
-# drift of the host affects all configurations equally.
+# Runs all configurations under all profiles, interleaved in rounds so host drift affects all equally
 cd "$(dirname "$0")"; . ./configs.sh
 ROUNDS=${ROUNDS:-10}; PER_ROUND=${PER_ROUND:-20}
 OUT=results/raw.csv; mkdir -p results

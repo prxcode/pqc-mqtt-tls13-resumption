@@ -1,7 +1,5 @@
 #!/bin/sh
-# Builds the testbed: certificates, client binary, two network namespaces
-# joined by a veth pair, and three Mosquitto broker listeners.
-# Run as root inside Linux (tested on Ubuntu 26.04, OpenSSL 3.5.5, Mosquitto 2.0.22).
+# Builds certificates, the client, the srv/cli namespaces and three Mosquitto listeners (run as root)
 set -e
 cd "$(dirname "$0")"
 W=/opt/pqtb; mkdir -p $W; chmod 755 $W
