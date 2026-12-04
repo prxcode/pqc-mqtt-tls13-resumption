@@ -1,127 +1,145 @@
 scenario,profile,config,ratio
 baseline,P0_ideal,C1_classical,1.0
-baseline,P0_ideal,C2_hybrid_full,2.516018878226908
-baseline,P0_ideal,C3_pure_full,2.2166611401047476
-baseline,P0_ideal,C4_hybKEM_ecdsa,1.4866868665456545
-baseline,P0_ideal,R1_res_hybDHE,0.8234555688943843
-baseline,P0_ideal,R2_res_x25519,0.3363613733919612
-baseline,P0_ideal,R3_res_pskke,0.18171532856659423
+baseline,P0_ideal,C2_hybrid_full,2.521989743162403
+baseline,P0_ideal,C3_pure_full,2.217880390633446
+baseline,P0_ideal,C4_hybKEM_ecdsa,1.4864592668964545
+baseline,P0_ideal,R0_res_classic,0.3362073828860809
+baseline,P0_ideal,R1_res_hybDHE,0.8226002679130424
+baseline,P0_ideal,R2_res_x25519,0.3362520550302866
+baseline,P0_ideal,R3_res_pskke,0.181472552257068
 baseline,P1_lossy_wifi,C1_classical,1.0
-baseline,P1_lossy_wifi,C2_hybrid_full,0.9827080952169717
-baseline,P1_lossy_wifi,C3_pure_full,0.9346560978813333
-baseline,P1_lossy_wifi,C4_hybKEM_ecdsa,1.011374301650486
-baseline,P1_lossy_wifi,R1_res_hybDHE,0.7220607271522081
-baseline,P1_lossy_wifi,R2_res_x25519,0.6280292837205692
-baseline,P1_lossy_wifi,R3_res_pskke,0.7770330441396402
+baseline,P1_lossy_wifi,C2_hybrid_full,1.3538929340565562
+baseline,P1_lossy_wifi,C3_pure_full,1.154004507221848
+baseline,P1_lossy_wifi,C4_hybKEM_ecdsa,1.1754291691030558
+baseline,P1_lossy_wifi,R0_res_classic,1.1618769576361447
+baseline,P1_lossy_wifi,R1_res_hybDHE,1.299792919406451
+baseline,P1_lossy_wifi,R2_res_x25519,1.0170249656303456
+baseline,P1_lossy_wifi,R3_res_pskke,1.0139523822577245
 baseline,P2_constrained,C1_classical,1.0
-baseline,P2_constrained,C2_hybrid_full,1.6699608827187424
-baseline,P2_constrained,C3_pure_full,1.6047634555551775
-baseline,P2_constrained,C4_hybKEM_ecdsa,1.1420100061092213
-baseline,P2_constrained,R1_res_hybDHE,1.084017152623417
-baseline,P2_constrained,R2_res_x25519,0.9404847539825523
-baseline,P2_constrained,R3_res_pskke,0.9409944883826812
+baseline,P2_constrained,C2_hybrid_full,1.5972289135267026
+baseline,P2_constrained,C3_pure_full,1.6116769791109364
+baseline,P2_constrained,C4_hybKEM_ecdsa,1.1996008339673776
+baseline,P2_constrained,R0_res_classic,0.9576126776877596
+baseline,P2_constrained,R1_res_hybDHE,1.0788195890705528
+baseline,P2_constrained,R2_res_x25519,0.9294239596384702
+baseline,P2_constrained,R3_res_pskke,0.9536366859565196
 I_on x0.5,P0_ideal,C1_classical,1.0
-I_on x0.5,P0_ideal,C2_hybrid_full,2.5340369620442518
-I_on x0.5,P0_ideal,C3_pure_full,2.23925070187014
-I_on x0.5,P0_ideal,C4_hybKEM_ecdsa,1.524891413810881
-I_on x0.5,P0_ideal,R1_res_hybDHE,0.8863199432627143
-I_on x0.5,P0_ideal,R2_res_x25519,0.3607173580299019
-I_on x0.5,P0_ideal,R3_res_pskke,0.20945329725369097
+I_on x0.5,P0_ideal,C2_hybrid_full,2.5398814925525355
+I_on x0.5,P0_ideal,C3_pure_full,2.2404343955938626
+I_on x0.5,P0_ideal,C4_hybKEM_ecdsa,1.5246485585514147
+I_on x0.5,P0_ideal,R0_res_classic,0.3605440764564867
+I_on x0.5,P0_ideal,R1_res_hybDHE,0.885448963730639
+I_on x0.5,P0_ideal,R2_res_x25519,0.3606008592170397
+I_on x0.5,P0_ideal,R3_res_pskke,0.20920421102319237
 I_on x0.5,P1_lossy_wifi,C1_classical,1.0
-I_on x0.5,P1_lossy_wifi,C2_hybrid_full,0.9878961328490821
-I_on x0.5,P1_lossy_wifi,C3_pure_full,0.939805627161136
-I_on x0.5,P1_lossy_wifi,C4_hybKEM_ecdsa,1.0165016880434397
-I_on x0.5,P1_lossy_wifi,R1_res_hybDHE,0.7290574354950342
-I_on x0.5,P1_lossy_wifi,R2_res_x25519,0.6300387961224857
-I_on x0.5,P1_lossy_wifi,R3_res_pskke,0.7787660216285357
+I_on x0.5,P1_lossy_wifi,C2_hybrid_full,1.3594249174958426
+I_on x0.5,P1_lossy_wifi,C3_pure_full,1.159891757572391
+I_on x0.5,P1_lossy_wifi,C4_hybKEM_ecdsa,1.1814355931646725
+I_on x0.5,P1_lossy_wifi,R0_res_classic,1.1629796087258635
+I_on x0.5,P1_lossy_wifi,R1_res_hybDHE,1.3070479565725246
+I_on x0.5,P1_lossy_wifi,R2_res_x25519,1.018516224052385
+I_on x0.5,P1_lossy_wifi,R3_res_pskke,1.0155004651128097
 I_on x0.5,P2_constrained,C1_classical,1.0
-I_on x0.5,P2_constrained,C2_hybrid_full,1.6709463779373765
-I_on x0.5,P2_constrained,C3_pure_full,1.6057483615607844
-I_on x0.5,P2_constrained,C4_hybKEM_ecdsa,1.1432903147115043
-I_on x0.5,P2_constrained,R1_res_hybDHE,1.0856616542689885
-I_on x0.5,P2_constrained,R2_res_x25519,0.9408409180701022
-I_on x0.5,P2_constrained,R3_res_pskke,0.9413604030347156
+I_on x0.5,P2_constrained,C2_hybrid_full,1.5982534857300135
+I_on x0.5,P2_constrained,C3_pure_full,1.6126565547263048
+I_on x0.5,P2_constrained,C4_hybKEM_ecdsa,1.2008471132580205
+I_on x0.5,P2_constrained,R0_res_classic,0.9579588504357206
+I_on x0.5,P2_constrained,R1_res_hybDHE,1.0804644325934734
+I_on x0.5,P2_constrained,R2_res_x25519,0.9297852955724828
+I_on x0.5,P2_constrained,R3_res_pskke,0.9539949110813888
 I_on x1.5,P0_ideal,C1_classical,1.0
-I_on x1.5,P0_ideal,C2_hybrid_full,2.5098515860681214
-I_on x1.5,P0_ideal,C3_pure_full,2.2089291066344603
-I_on x1.5,P0_ideal,C4_hybKEM_ecdsa,1.47361008173505
-I_on x1.5,P0_ideal,R1_res_hybDHE,0.8019381330205615
-I_on x1.5,P0_ideal,R2_res_x25519,0.3280247225804847
-I_on x1.5,P0_ideal,R3_res_pskke,0.17222108053673724
+I_on x1.5,P0_ideal,C2_hybrid_full,2.5158657780494926
+I_on x1.5,P0_ideal,C3_pure_full,2.210160634643002
+I_on x1.5,P0_ideal,C4_hybKEM_ecdsa,1.4733878849604467
+I_on x1.5,P0_ideal,R0_res_classic,0.3278774505167532
+I_on x1.5,P0_ideal,R1_res_hybDHE,0.8010884966386713
+I_on x1.5,P0_ideal,R2_res_x25519,0.3279179774546747
+I_on x1.5,P0_ideal,R3_res_pskke,0.17198059553982534
 I_on x1.5,P1_lossy_wifi,C1_classical,1.0
-I_on x1.5,P1_lossy_wifi,C2_hybrid_full,0.9809738569960755
-I_on x1.5,P1_lossy_wifi,C3_pure_full,0.932934732091428
-I_on x1.5,P1_lossy_wifi,C4_hybKEM_ecdsa,1.0096603377037083
-I_on x1.5,P1_lossy_wifi,R1_res_hybDHE,0.7197218931095463
-I_on x1.5,P1_lossy_wifi,R2_res_x25519,0.6273575512737576
-I_on x1.5,P1_lossy_wifi,R3_res_pskke,0.7764537507708731
+I_on x1.5,P1_lossy_wifi,C2_hybrid_full,1.3520423800529349
+I_on x1.5,P1_lossy_wifi,C3_pure_full,1.152035109658373
+I_on x1.5,P1_lossy_wifi,C4_hybKEM_ecdsa,1.1734199056595445
+I_on x1.5,P1_lossy_wifi,R0_res_classic,1.1615080998094593
+I_on x1.5,P1_lossy_wifi,R1_res_hybDHE,1.2973659710575551
+I_on x1.5,P1_lossy_wifi,R2_res_x25519,1.0165261112368675
+I_on x1.5,P1_lossy_wifi,R3_res_pskke,1.0134345190072547
 I_on x1.5,P2_constrained,C1_classical,1.0
-I_on x1.5,P2_constrained,C2_hybrid_full,1.6696321395476208
-I_on x1.5,P2_constrained,C3_pure_full,1.6044349089347394
-I_on x1.5,P2_constrained,C4_hybKEM_ecdsa,1.1415829185881758
-I_on x1.5,P2_constrained,R1_res_hybDHE,1.0834685769675867
-I_on x1.5,P2_constrained,R2_res_x25519,0.9403659441604781
-I_on x1.5,P2_constrained,R3_res_pskke,0.9408724259507231
+I_on x1.5,P2_constrained,C2_hybrid_full,1.5968871353701042
+I_on x1.5,P2_constrained,C3_pure_full,1.6113502109759161
+I_on x1.5,P2_constrained,C4_hybKEM_ecdsa,1.1991850984660763
+I_on x1.5,P2_constrained,R0_res_classic,0.9574972009226468
+I_on x1.5,P2_constrained,R1_res_hybDHE,1.0782708999832047
+I_on x1.5,P2_constrained,R2_res_x25519,0.929303424717612
+I_on x1.5,P2_constrained,R3_res_pskke,0.9535171887435079
 f_clk x0.5,P0_ideal,C1_classical,1.0
-f_clk x0.5,P0_ideal,C2_hybrid_full,2.504418514825569
-f_clk x0.5,P0_ideal,C3_pure_full,2.1992062464369613
-f_clk x0.5,P0_ideal,C4_hybKEM_ecdsa,1.4815813764809487
-f_clk x0.5,P0_ideal,R1_res_hybDHE,0.8058294227710627
-f_clk x0.5,P0_ideal,R2_res_x25519,0.3240407855655056
-f_clk x0.5,P0_ideal,R3_res_pskke,0.16890720903974854
+f_clk x0.5,P0_ideal,C2_hybrid_full,2.5074605568466377
+f_clk x0.5,P0_ideal,C3_pure_full,2.1998314732184623
+f_clk x0.5,P0_ideal,C4_hybKEM_ecdsa,1.4814669051184102
+f_clk x0.5,P0_ideal,R0_res_classic,0.32396571140436625
+f_clk x0.5,P0_ideal,R1_res_hybDHE,0.805398830777018
+f_clk x0.5,P0_ideal,R2_res_x25519,0.32398844775870744
+f_clk x0.5,P0_ideal,R3_res_pskke,0.16878707703540893
 f_clk x0.5,P1_lossy_wifi,C1_classical,1.0
-f_clk x0.5,P1_lossy_wifi,C2_hybrid_full,1.1228365988084796
-f_clk x0.5,P1_lossy_wifi,C3_pure_full,1.0503522413301907
-f_clk x0.5,P1_lossy_wifi,C4_hybKEM_ecdsa,1.0545276239039518
-f_clk x0.5,P1_lossy_wifi,R1_res_hybDHE,0.7281412097728825
-f_clk x0.5,P1_lossy_wifi,R2_res_x25519,0.5986286141441796
-f_clk x0.5,P1_lossy_wifi,R3_res_pskke,0.719355710086988
+f_clk x0.5,P1_lossy_wifi,C2_hybrid_full,1.4836488392969596
+f_clk x0.5,P1_lossy_wifi,C3_pure_full,1.2710654134894503
+f_clk x0.5,P1_lossy_wifi,C4_hybKEM_ecdsa,1.2097185787924212
+f_clk x0.5,P1_lossy_wifi,R0_res_classic,1.064934015821971
+f_clk x0.5,P1_lossy_wifi,R1_res_hybDHE,1.2414147717301984
+f_clk x0.5,P1_lossy_wifi,R2_res_x25519,0.9365908215969276
+f_clk x0.5,P1_lossy_wifi,R3_res_pskke,0.9161302681930711
 f_clk x0.5,P2_constrained,C1_classical,1.0
-f_clk x0.5,P2_constrained,C2_hybrid_full,1.6915532847449892
-f_clk x0.5,P2_constrained,C3_pure_full,1.6198952605855907
-f_clk x0.5,P2_constrained,C4_hybKEM_ecdsa,1.1507862774011586
-f_clk x0.5,P2_constrained,R1_res_hybDHE,1.076234198688234
-f_clk x0.5,P2_constrained,R2_res_x25519,0.9239654977528765
-f_clk x0.5,P2_constrained,R3_res_pskke,0.9203757022017857
+f_clk x0.5,P2_constrained,C2_hybrid_full,1.6206965189466338
+f_clk x0.5,P2_constrained,C3_pure_full,1.6266054524698663
+f_clk x0.5,P2_constrained,C4_hybKEM_ecdsa,1.2068545077739652
+f_clk x0.5,P2_constrained,R0_res_classic,0.9406685140180483
+f_clk x0.5,P2_constrained,R1_res_hybDHE,1.07118425422376
+f_clk x0.5,P2_constrained,R2_res_x25519,0.913218784188674
+f_clk x0.5,P2_constrained,R3_res_pskke,0.9327165732335342
 f_clk x2,P0_ideal,C1_classical,1.0
-f_clk x2,P0_ideal,C2_hybrid_full,2.5380524200280288
-f_clk x2,P0_ideal,C3_pure_full,2.249814681589396
-f_clk x2,P0_ideal,C4_hybKEM_ecdsa,1.49638415143786
-f_clk x2,P0_ideal,R1_res_hybDHE,0.8569343845111463
-f_clk x2,P0_ideal,R2_res_x25519,0.3597628977663832
-f_clk x2,P0_ideal,R3_res_pskke,0.2060428627329745
+f_clk x2,P0_ideal,C2_hybrid_full,2.5495655661201293
+f_clk x2,P0_ideal,C3_pure_full,2.252136524486871
+f_clk x2,P0_ideal,C4_hybKEM_ecdsa,1.4959345727766518
+f_clk x2,P0_ideal,R0_res_classic,0.35944159285144567
+f_clk x2,P0_ideal,R1_res_hybDHE,0.8552479176005371
+f_clk x2,P0_ideal,R2_res_x25519,0.35952789826021264
+f_clk x2,P0_ideal,R3_res_pskke,0.20554908422827053
 f_clk x2,P1_lossy_wifi,C1_classical,1.0
-f_clk x2,P1_lossy_wifi,C2_hybrid_full,0.9013110268528244
-f_clk x2,P1_lossy_wifi,C3_pure_full,0.867451163436108
-f_clk x2,P1_lossy_wifi,C4_hybKEM_ecdsa,0.9863076390402506
-f_clk x2,P1_lossy_wifi,R1_res_hybDHE,0.7185287301146542
-f_clk x2,P1_lossy_wifi,R2_res_x25519,0.6451073816815477
-f_clk x2,P1_lossy_wifi,R3_res_pskke,0.8105363342099552
+f_clk x2,P1_lossy_wifi,C2_hybrid_full,1.2756366683649536
+f_clk x2,P1_lossy_wifi,C3_pure_full,1.0834046422985153
+f_clk x2,P1_lossy_wifi,C4_hybKEM_ecdsa,1.1547490994747212
+f_clk x2,P1_lossy_wifi,R0_res_classic,1.2203436038938236
+f_clk x2,P1_lossy_wifi,R1_res_hybDHE,1.3350009958841444
+f_clk x2,P1_lossy_wifi,R2_res_x25519,1.0655350949727738
+f_clk x2,P1_lossy_wifi,R3_res_pskke,1.072949260546807
 f_clk x2,P2_constrained,C1_classical,1.0
-f_clk x2,P2_constrained,C2_hybrid_full,1.658722085480851
-f_clk x2,P2_constrained,C3_pure_full,1.5968873846866654
-f_clk x2,P2_constrained,C4_hybKEM_ecdsa,1.137441976418272
-f_clk x2,P2_constrained,R1_res_hybDHE,1.0880681628390954
-f_clk x2,P2_constrained,R2_res_x25519,0.9490829901148924
-f_clk x2,P2_constrained,R3_res_pskke,0.951726520738175
+f_clk x2,P2_constrained,C2_hybrid_full,1.5850148080194877
+f_clk x2,P2_constrained,C3_pure_full,1.6039072068906843
+f_clk x2,P2_constrained,C4_hybKEM_ecdsa,1.1958255388061023
+f_clk x2,P2_constrained,R0_res_classic,0.9664315494511988
+f_clk x2,P2_constrained,R1_res_hybDHE,1.0827935260672281
+f_clk x2,P2_constrained,R2_res_x25519,0.9378582126934766
+f_clk x2,P2_constrained,R3_res_pskke,0.9645249065247911
 PQC cycles x2,P0_ideal,C1_classical,1.0
-PQC cycles x2,P0_ideal,C2_hybrid_full,4.621451988118209
-PQC cycles x2,P0_ideal,C3_pure_full,4.3220942499960495
-PQC cycles x2,P0_ideal,C4_hybKEM_ecdsa,1.9464506121541492
-PQC cycles x2,P0_ideal,R1_res_hybDHE,1.2832193145028792
-PQC cycles x2,P0_ideal,R2_res_x25519,0.3363613733919612
-PQC cycles x2,P0_ideal,R3_res_pskke,0.18171532856659423
+PQC cycles x2,P0_ideal,C2_hybrid_full,4.626314545379779
+PQC cycles x2,P0_ideal,C3_pure_full,4.322205192850823
+PQC cycles x2,P0_ideal,C4_hybKEM_ecdsa,1.9459809911911128
+PQC cycles x2,P0_ideal,R0_res_classic,0.3362073828860809
+PQC cycles x2,P0_ideal,R1_res_hybDHE,1.2821219922077012
+PQC cycles x2,P0_ideal,R2_res_x25519,0.3362520550302866
+PQC cycles x2,P0_ideal,R3_res_pskke,0.181472552257068
 PQC cycles x2,P1_lossy_wifi,C1_classical,1.0
-PQC cycles x2,P1_lossy_wifi,C2_hybrid_full,1.205872186299238
-PQC cycles x2,P1_lossy_wifi,C3_pure_full,1.1578201889635997
-PQC cycles x2,P1_lossy_wifi,C4_hybKEM_ecdsa,1.060106677862901
-PQC cycles x2,P1_lossy_wifi,R1_res_hybDHE,0.7707931033646234
-PQC cycles x2,P1_lossy_wifi,R2_res_x25519,0.6280292837205692
-PQC cycles x2,P1_lossy_wifi,R3_res_pskke,0.7770330441396402
+PQC cycles x2,P1_lossy_wifi,C2_hybrid_full,1.6344511103127481
+PQC cycles x2,P1_lossy_wifi,C3_pure_full,1.4345626834780403
+PQC cycles x2,P1_lossy_wifi,C4_hybKEM_ecdsa,1.236694700347264
+PQC cycles x2,P1_lossy_wifi,R0_res_classic,1.1618769576361447
+PQC cycles x2,P1_lossy_wifi,R1_res_hybDHE,1.3610584506506591
+PQC cycles x2,P1_lossy_wifi,R2_res_x25519,1.0170249656303456
+PQC cycles x2,P1_lossy_wifi,R3_res_pskke,1.0139523822577245
 PQC cycles x2,P2_constrained,C1_classical,1.0
-PQC cycles x2,P2_constrained,C2_hybrid_full,1.7287681880612764
-PQC cycles x2,P2_constrained,C3_pure_full,1.6635707608977115
-PQC cycles x2,P2_constrained,C4_hybKEM_ecdsa,1.154851766242281
-PQC cycles x2,P2_constrained,R1_res_hybDHE,1.0968589127564767
-PQC cycles x2,P2_constrained,R2_res_x25519,0.9404847539825523
-PQC cycles x2,P2_constrained,R3_res_pskke,0.9409944883826812
+PQC cycles x2,P2_constrained,C2_hybrid_full,1.655948064436791
+PQC cycles x2,P2_constrained,C3_pure_full,1.6703961300210248
+PQC cycles x2,P2_constrained,C4_hybKEM_ecdsa,1.2124233438037346
+PQC cycles x2,P2_constrained,R0_res_classic,0.9576126776877596
+PQC cycles x2,P2_constrained,R1_res_hybDHE,1.0916420989069096
+PQC cycles x2,P2_constrained,R2_res_x25519,0.9294239596384702
+PQC cycles x2,P2_constrained,R3_res_pskke,0.9536366859565196
