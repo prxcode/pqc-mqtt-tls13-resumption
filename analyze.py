@@ -1,8 +1,4 @@
-# Analysis of testbed measurements + energy model for an ESP32-class node.
-#
-# Inputs : results/raw.csv (from run_experiments.sh)
-# Outputs: results/summary.csv, reductions.csv, battery.csv, breakeven.csv, tests.csv,
-#          sensitivity.csv and *.png
+# Reads results/raw.csv, applies the ESP32 energy model and writes the tables and figures
 import os
 import sys
 
@@ -19,20 +15,17 @@ df = pd.read_csv(os.path.join(RES, "raw.csv"))
 rng = np.random.default_rng(7)
 
 CFG = ["C1_classical", "C2_hybrid_full", "C3_pure_full", "C4_hybKEM_ecdsa",
-       "R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]
+       "R0_res_classic", "R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]
 LAB = [c[:2] for c in CFG]
 SHORT = {"C1_classical": "C1 Classical", "C2_hybrid_full": "C2 Hybrid PQC",
-         "C3_pure_full": "C3 Pure PQC", "C4_hybKEM_ecdsa": "C4 Hybrid KEM + ECDSA", "R1_res_hybDHE": "R1 Res. hybrid DHE",
+         "C3_pure_full": "C3 Pure PQC", "C4_hybKEM_ecdsa": "C4 Hybrid KEM + ECDSA",
+         "R0_res_classic": "R0 Res. classical", "R1_res_hybDHE": "R1 Res. hybrid DHE",
          "R2_res_x25519": "R2 Res. X25519 DHE", "R3_res_pskke": "R3 Res. psk_ke"}
 PROF = ["P0_ideal", "P1_lossy_wifi", "P2_constrained"]
 PNAME = {"P0_ideal": "P0 Ideal LAN", "P1_lossy_wifi": "P1 Lossy Wi-Fi",
          "P2_constrained": "P2 Constrained link"}
 
-# energy model
-# Client-side public-key operations per connection (Cortex-M4 cycle counts):
-#   ML-KEM-768 keygen/decaps, ML-DSA-65 verify : pqm4 benchmarks (m4fspeed / m4f)
-#   X25519 scalar multiplication              : Lenngren, IACR ePrint 2025/523
-#   ECDSA P-256 verify                        : Emill/P256-Cortex-M4 (README)
+# Cortex-M4 cycle counts: pqm4 (ML-KEM, ML-DSA), Lenngren ePrint 2025/523 (X25519), P256-Cortex-M4 (ECDSA)
 CYC = {"x25519": 441_116, "p256_verify": 976_000, "mlkem_keygen": 642_096,
        "mlkem_decaps": 707_827, "mldsa_verify": 2_415_944}
 OPS = {
@@ -40,6 +33,7 @@ OPS = {
     "C2_hybrid_full": {"x25519": 2, "mlkem_keygen": 1, "mlkem_decaps": 1, "mldsa_verify": 2},
     "C3_pure_full": {"mlkem_keygen": 1, "mlkem_decaps": 1, "mldsa_verify": 2},
     "C4_hybKEM_ecdsa": {"x25519": 2, "mlkem_keygen": 1, "mlkem_decaps": 1, "p256_verify": 2},
+    "R0_res_classic": {"x25519": 2},
     "R1_res_hybDHE": {"x25519": 2, "mlkem_keygen": 1, "mlkem_decaps": 1},
     "R2_res_x25519": {"x25519": 2},
     "R3_res_pskke": {"x25519": 1},  # OpenSSL client still sends an (unused) key share
@@ -108,7 +102,7 @@ S.to_csv(os.path.join(RES, "summary.csv"), index=False)
 red = []
 for p in PROF:
     a = df[(df.profile == p) & (df.config == "C2_hybrid_full")]
-    for c in ["C1_classical", "C4_hybKEM_ecdsa", "R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]:
+    for c in ["C1_classical", "C4_hybKEM_ecdsa", "R0_res_classic", "R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]:
         b = df[(df.profile == p) & (df.config == c)]
         lr = boot_ratio(a.total_ms, b.total_ms)
         er = boot_ratio(a.E_mJ, b.E_mJ)
@@ -130,28 +124,29 @@ for p in PROF:
     for c in CFG:
         life.append(dict(profile=p, config=c, E=E[c], days=life_days(E[c])))
     for K in [0, 1, 3, 11, 287]:   # resumptions per full handshake (287 = once a day)
-        for r in ["R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]:
-            e = (E["C2_hybrid_full"] + K * E[r]) / (K + 1)
+        for r in ["R0_res_classic", "R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]:
+            full = "C1_classical" if r == "R0_res_classic" else "C2_hybrid_full"  # R0 resumes classical sessions
+            e = (E[full] + K * E[r]) / (K + 1)
             life.append(dict(profile=p, config=f"policy_{r}_K{K}", E=e, days=life_days(e)))
 L = pd.DataFrame(life)
 L.to_csv(os.path.join(RES, "battery.csv"), index=False)
 
-# break-even reporting period: reconnecting is cheaper than staying associated in light sleep
-# when E_conn < V * (I_LIGHT - I_SLEEP) * T
+# break-even period: reconnecting wins when E_conn < V * (I_LIGHT - I_SLEEP) * T
 BE = pd.DataFrame([dict(profile=p, config=c, T_s=(E / 1e3) / (V * (I_LIGHT - I_SLEEP)))
                    for p in PROF for c, E in S[S.profile == p].set_index("config").E_mean.items()])
 BE.to_csv(os.path.join(RES, "breakeven.csv"), index=False)
 
-# Mann-Whitney U tests against the classical baseline C1 (Holm-corrected)
+# Mann-Whitney tests vs C1 (all configs) and vs R0 (PQC resumption), Holm-corrected
+pairs = [("C1_classical", c) for c in CFG[1:]] +         [("R0_res_classic", c) for c in ["R1_res_hybDHE", "R2_res_x25519", "R3_res_pskke"]]
 tests = []
 for p in PROF:
-    a = df[(df.profile == p) & (df.config == "C1_classical")]
-    for c in CFG[1:]:
+    for base, c in pairs:
+        a = df[(df.profile == p) & (df.config == base)]
         b = df[(df.profile == p) & (df.config == c)]
         for metric in ["hs_ms", "E_mJ"]:
             u, pv = mannwhitneyu(b[metric], a[metric], alternative="two-sided")
-            tests.append(dict(profile=p, config=c, metric=metric, p=pv,
-                              effect=u / (len(a) * len(b))))  # P(X_c > X_C1)
+            tests.append(dict(profile=p, baseline=base, config=c, metric=metric, p=pv,
+                              effect=u / (len(a) * len(b))))  # P(X_c > X_base)
 T = pd.DataFrame(tests).sort_values("p").reset_index(drop=True)
 m = len(T)
 T["p_holm"] = np.minimum(1, np.maximum.accumulate([(m - i) * pv for i, pv in enumerate(T.p)]))
@@ -172,7 +167,7 @@ SE.to_csv(os.path.join(RES, "sensitivity.csv"), index=False)
 # figures
 plt.rcParams.update({"font.family": "Times New Roman", "font.size": 9,
                      "axes.grid": True, "grid.alpha": .3, "savefig.dpi": 220})
-COL = ["#4C72B0", "#C44E52", "#DD8452", "#DA8BC3", "#55A868", "#8172B2", "#937860"]
+COL = ["#4C72B0", "#C44E52", "#DD8452", "#DA8BC3", "#64B5CD", "#55A868", "#8172B2", "#937860"]
 N = len(CFG)
 
 # Fig: handshake latency boxplots per profile
@@ -206,14 +201,16 @@ for ax, p in zip(axs, PROF):
     ax.set_ylabel("Energy per connection (mJ)" if p == PROF[0] else "")
 fig.tight_layout(); fig.savefig(os.path.join(RES, "fig_energy.png")); plt.close(fig)
 
-# Fig: average energy per connection vs resumptions per full handshake (P1)
+# Fig: mean energy per connection vs resumptions per full handshake
 fig, ax = plt.subplots(figsize=(3.4, 2.4))
 Ks = np.unique(np.round(np.logspace(0, np.log10(288), 40))).astype(int) - 1
 for p, ls in [("P1_lossy_wifi", "-"), ("P2_constrained", "--")]:
     E = S[S.profile == p].set_index("config").E_mean
-    for r, col in [("R1_res_hybDHE", COL[4]), ("R2_res_x25519", COL[5]), ("R3_res_pskke", COL[6])]:
+    for r, col in [("R1_res_hybDHE", COL[5]), ("R2_res_x25519", COL[6]), ("R3_res_pskke", COL[7])]:
         ax.plot(Ks + 1, (E["C2_hybrid_full"] + Ks * E[r]) / (Ks + 1), ls, color=col,
                 label=f"{r[:2]}, {p[:2]}")
+    ax.plot(Ks + 1, (E["C1_classical"] + Ks * E["R0_res_classic"]) / (Ks + 1), ls, color=COL[4],
+            lw=.9, label=f"C1+R0, {p[:2]}")  # classical deployment that also resumes
     ax.axhline(E["C1_classical"], color=COL[0], ls=ls, lw=.8)
     ax.text(1.05, E["C1_classical"] * (1.03 if p[1] == "2" else 0.9), f"C1 classical, {p[:2]}", ha="left", va="bottom" if p[1] == "2" else "top", fontsize=6.5, color=COL[0])
 ax.set_xscale("log"); ax.set_xlabel("Connections per full PQC handshake (K+1)")
