@@ -1,4 +1,4 @@
-# Draws the testbed architecture and TLS 1.3 message-flow figures.
+# Draws the testbed architecture, TLS 1.3 message flow and session policy.
 import os
 import matplotlib
 matplotlib.use("Agg")
@@ -68,4 +68,44 @@ for ax, (title, msgs) in zip(axs, flows):
         ax.text(5, y + 0.08, txt.strip(), ha="center", fontsize=7.2,
                 style="italic" if dashed else "normal", color="#444" if dashed else "black")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_flow.png")); plt.close(fig)
+
+# session policy timeline
+fig, ax = plt.subplots(figsize=(7.0, 2.8))
+ax.set_xlim(0, 11.4); ax.set_ylim(-0.25, 3.55); ax.axis("off")
+ax.text(5.7, 3.35, r"Session policy: one full PQC handshake, then $K$ resumptions",
+        ha="center", va="center", weight="bold", fontsize=10)
+ax.annotate("", xy=(10.95, 3.0), xytext=(0.35, 3.0),
+            arrowprops=dict(arrowstyle="->", color="#555555", lw=1))
+ax.text(11.05, 3.0, "time", ha="left", va="center", fontsize=7.5, color="#555555")
+
+events = [
+    (1.15, "Full PQC", "handshake (C2)", r"issue $T_0$", "#DCE9F5", "#C6DAEC"),
+    (3.65, "Resumption 1", r"use $T_0$", r"refresh $\rightarrow T_1$", "#DFF0DF", "#C9E4D0"),
+    (6.15, "Resumption 2", r"use $T_1$", r"refresh $\rightarrow T_2$", "#DFF0DF", "#C9E4D0"),
+    (9.65, r"Resumption $K$", r"use $T_{K-1}$", r"refresh $\rightarrow T_K$", "#DFF0DF", "#C9E4D0"),
+]
+w, y, h = 1.9, 1.25, 1.45
+for x, title, detail, ticket, fc, ticket_fc in events:
+    ax.add_patch(FancyBboxPatch((x - w / 2, y), w, h,
+                                boxstyle="round,pad=0.02,rounding_size=0.08",
+                                fc=fc, ec="#333333", lw=1))
+    ax.add_patch(FancyBboxPatch((x - w / 2, y), w, 0.43,
+                                boxstyle="round,pad=0.02,rounding_size=0.08",
+                                fc=ticket_fc, ec="#333333", lw=1))
+    ax.plot([x - w / 2, x + w / 2], [y + 0.43, y + 0.43], color="#333333", lw=1)
+    ax.text(x, y + 1.12, title, ha="center", va="center", weight="bold", fontsize=8.5)
+    ax.text(x, y + 0.78, detail, ha="center", va="center", fontsize=7.8)
+    ax.text(x, y + 0.21, ticket, ha="center", va="center", fontsize=7.8, color="#28543A")
+
+for x0, x1 in [(2.10, 2.70), (4.60, 5.20), (7.10, 7.55), (8.15, 8.70)]:
+    ax.annotate("", xy=(x1, 1.98), xytext=(x0, 1.98),
+                arrowprops=dict(arrowstyle="->", color="#555555", lw=1))
+ax.text(7.85, 1.98, r"$\cdots$", ha="center", va="center", fontsize=15, color="#555555")
+
+ax.plot([0.20, 0.20, 10.60, 10.60], [0.67, 0.50, 0.50, 0.67], color="#555555", lw=1)
+ax.text(5.40, 0.28, r"one policy epoch: 1 full + $K$ resumed = $K+1$ connections; then re-authenticate",
+        ha="center", va="center", fontsize=8.3)
+ax.text(5.40, -0.02, r"mean cost per connection: $\bar{E}=(E_{\mathrm{full}}+K E_{\mathrm{res}})/(K+1)$",
+        ha="center", va="center", fontsize=7.8, style="italic", color="#444444")
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "fig_session_policy.png")); plt.close(fig)
 print("ok")
