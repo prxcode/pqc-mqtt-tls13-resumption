@@ -68,7 +68,16 @@ python3 diagrams.py    # architecture and message-flow figures -> results/
 | `run_experiments.sh` | netem profiles P0-P2 and interleaved measurement rounds |
 | `analyze.py` | Statistics (95 % CI, bootstrap, Mann-Whitney), energy model, sensitivity and break-even analysis |
 | `diagrams.py` | Testbed architecture and TLS message-flow diagrams |
-| `results/` | Raw data (4 800 connections), summary tables and figures |
+| `results/` | Raw data (4 800 connections), summary tables and figures (see [results/README.md](results/README.md)) |
+
+## Key references
+
+- **RFC 8446** — E. Rescorla, *The Transport Layer Security (TLS) Protocol Version 1.3*, IETF, 2018 (defines PSK session resumption modes `psk_dhe_ke` and `psk_ke`).
+- **NIST FIPS 203** — *Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)*, NIST, 2024.
+- **NIST FIPS 204** — *Module-Lattice-Based Digital Signature Standard (ML-DSA)*, NIST, 2024.
+- **pqm4** — M. J. Kannwischer, J. Rijneveld, P. Schwabe, and K. Stoffelen, *pqm4: Testing and Benchmarking NIST PQC on ARM Cortex-M4* (source of ML-KEM-768 and ML-DSA-65 cycle counts).
+- **Paquin et al. (2020)** — C. Paquin, D. Stebila, and G. Tamvada, *Benchmarking Post-Quantum Cryptography in TLS*, PQCrypto 2020 (methodology for measuring PQC handshake cost under emulated network loss and bandwidth limits).
+- **Lenngren (2025) & P256-Cortex-M4** — E. Lenngren, *Fast X25519 on Cortex-M4* (IACR ePrint 2025/523), and P256-Cortex-M4 (source of classical X25519 and ECDSA P-256 verification cycle counts).
 
 ## Team
 
